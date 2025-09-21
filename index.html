@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi To-Do List</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark">
+
+<h1 class="mx-auto text-center mt-3 text-light" href="#">To-Do Web</h1>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm bg-dark">
+                <div class="card-body p-0">
+                    <h5 class="card-title text-light">Tambah To-Do Baru</h5>
+                    <form id="todoForm" class="input-group mb-3">
+                        <input type="text" id="todoTitleInput" class="form-control border-0 bg-light" placeholder="Masukkan judul To-Do..." required>
+                        <button class="btn btn-outline-light" type="submit">Tambah</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h5 class="mb-3 text-light">Daftar To-Do</h5>
+                <ul id="todoList" class="list-group">
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const todoForm = document.getElementById('todoForm');
+    const todoTitleInput = document.getElementById('todoTitleInput');
+    const todoList = document.getElementById('todoList');
+    const API_URL = 'http://localhost:3000/api/todos';
+
+    // Perhatian: Jika Anda menghapus middleware, hapus juga header X-API-Key di bawah
+    const API_HEADERS = {
+		'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'X-API-Key': 'RAHASIA'
+    };
+
+    // Fungsi untuk memuat semua to-do dari API
+    const fetchTodos = async () => {
+        try {
+            const response = await fetch(API_URL, {
+                method: 'GET',
+                headers: API_HEADERS
+            });
+            const data = await response.json();
+            updateTodoList(data.data);
+        } catch (error) {
+            console.error('Error fetching todos:', error);
+            alert('Gagal memuat To-Do. Pastikan server Go berjalan.');
+        }
+    };
+
+    // Fungsi untuk memperbarui tampilan daftar to-do
+    const updateTodoList = (todos) => {
+        todoList.innerHTML = '';
+        if (todos && todos.length > 0) {
+            todos.forEach(todo => {
+                const li = document.createElement('li');
+                li.className = `list-group-item d-flex justify-content-between align-items-center ${todo.is_completed ? 'bg-light text-muted' : ''}`;
+                li.innerHTML = `
+                    <span class="${todo.is_completed ? 'text-decoration-line-through' : ''}">${todo.title}</span>
+                    <div>
+                        <button class="btn btn-sm btn-outline-success me-2 ${todo.is_completed ? 'd-none' : ''}" onclick="toggleComplete(${todo.id}, '${todo.title}', true)">Selesai</button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteTodo(${todo.id})">Hapus</button>
+                    </div>
+                `;
+                todoList.appendChild(li);
+            });
+        } else {
+            todoList.innerHTML = `<li class="list-group-item text-center">Tidak ada To-Do. Tambahkan yang baru!</li>`;
+        }
+    };
+
+    // Fungsi untuk membuat to-do baru
+    todoForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = todoTitleInput.value.trim();
+        if (title) {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: API_HEADERS,
+                    body: JSON.stringify({ title })
+                });
+                await response.json();
+                todoTitleInput.value = '';
+                fetchTodos(); // Muat ulang daftar
+            } catch (error) {
+                console.error('Error creating todo:', error);
+                alert('Gagal menambahkan To-Do.');
+            }
+        }
+    });
+
+    // Fungsi untuk menandai to-do sebagai selesai
+    window.toggleComplete = async (id, title, is_completed) => {
+        try {
+            await fetch(`${API_URL}/${id}`, {
+                method: 'PUT',
+                headers: API_HEADERS,
+                body: JSON.stringify({ id, title, is_completed })
+            });
+            fetchTodos(); // Muat ulang daftar
+        } catch (error) {
+            console.error('Error updating todo:', error);
+            alert('Gagal memperbarui To-Do.');
+        }
+    };
+
+    // Fungsi untuk menghapus to-do
+    window.deleteTodo = async (id) => {
+        if (confirm('Apakah Anda yakin ingin menghapus To-Do ini?')) {
+            try {
+                await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE',
+                    headers: API_HEADERS
+                });
+                fetchTodos(); // Muat ulang daftar
+            } catch (error) {
+                console.error('Error deleting todo:', error);
+                alert('Gagal menghapus To-Do.');
+            }
+        }
+    };
+
+    // Muat to-do saat halaman pertama kali dimuat
+    fetchTodos();
+});
+</script>
+
+</body>
+</html>

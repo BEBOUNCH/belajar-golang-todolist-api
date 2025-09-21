@@ -1,0 +1,252 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "To-Do List RESTful API",
+    "description": "API Spec for To-Do List RESTful API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api"
+    }
+  ],
+  "paths": {
+    "/todos": {
+      "get": {
+        "security": [{
+          "TodoAuth" : []
+        }],
+        "tags": [
+          "Todo API"
+        ],
+        "description": "List all To-Do items",
+        "summary": "List all To-Do items",
+        "responses": {
+          "200": {
+            "description": "Success get all todos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Todo"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [{
+          "TodoAuth" : []
+        }],
+        "tags": ["Todo API"],
+        "description": "Create new To-Do item",
+        "summary": "Create new To-Do item",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrUpdateTodo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success Create Todo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code" : {
+                      "type": "number"
+                    },
+                    "status" : {
+                      "type": "string"
+                    },
+                    "data" : {
+                      "$ref": "#/components/schemas/Todo"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/todos/{todoId}" : {
+      "get" : {
+        "security": [{
+          "TodoAuth" : []
+        }],
+        "tags": ["Todo API"],
+        "summary": "Get todo by Id",
+        "description": "Get todo by id",
+        "parameters": [
+          {
+            "name": "todoId",
+            "in": "path",
+            "description": "Todo Id"
+          }
+        ],
+        "responses": {
+          "200" : {
+            "description": "Success get todo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code" : {
+                      "type": "number"
+                    },
+                    "status" : {
+                      "type": "string"
+                    },
+                    "data" : {
+                      "$ref": "#/components/schemas/Todo"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "security": [{
+          "TodoAuth" : []
+        }],
+        "tags": ["Todo API"],
+        "summary": "Update todo by Id",
+        "description": "Update todo by Id",
+        "parameters": [
+          {
+            "name": "todoId",
+            "in": "path",
+            "description": "Todo Id"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrUpdateTodo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200" : {
+            "description": "Success update todo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code" : {
+                      "type": "number"
+                    },
+                    "status" : {
+                      "type": "string"
+                    },
+                    "data" : {
+                      "$ref": "#/components/schemas/Todo"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "security": [{
+          "TodoAuth" : []
+        }],
+        "tags": ["Todo API"],
+        "summary": "Delete todo by Id",
+        "description": "Delete todo by id",
+        "parameters": [
+          {
+            "name": "todoId",
+            "in": "path",
+            "description": "Todo Id"
+          }
+        ],
+        "responses": {
+          "200" : {
+            "description": "Success delete todo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code" : {
+                      "type": "number"
+                    },
+                    "status" : {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "TodoAuth" : {
+        "type": "apiKey",
+        "in" : "header",
+        "name": "X-API-Key",
+        "description": "Authentication for Todo API"
+      }
+    },
+    "schemas": {
+      "CreateOrUpdateTodo" : {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "is_completed" : {
+            "type": "boolean"
+          }
+        }
+      },
+      "Todo" : {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "is_completed" : {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
